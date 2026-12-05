@@ -179,7 +179,7 @@ export default function App() {
         <ScrollView style={st.content}>
           <Text style={st.sTitle}>📦 Encomienda en Moto</Text>
           <TextInput style={st.input} placeholder="¿Dónde retiramos? (Origen)" value={origen} onChangeText={setOrigen} />
-              <TextInput style={st.input} placeholder="¿Dónde entregamos? (Destino)" value={destino} onChangeText={setDestino} />
+          <TextInput style={st.input} placeholder="¿Dónde entregamos? (Destino)" value={destino} onChangeText={setDestino} />
           <TextInput style={st.input} placeholder="¿Qué envías? (Ej. Llaves, sobre)" value={paquete} onChangeText={setPaquete} />
           <SelectorZonas />
           <View style={st.payRow}>
