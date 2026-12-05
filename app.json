@@ -8,7 +8,7 @@
       "package": "com.irwinfer.deliveryya"
     },
     "experiments": {
-      "baseUrl": "/DeliveryYa-app"
+      "baseUrl": "/"
     }
   }
 }
