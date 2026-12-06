@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, SafeAreaView, ScrollView, TextInput, StatusBar, Platform } from 'react-native';
 import { WHATSAPP_VZLA, WHATSAPP_ECU, ZONAS_ENVIO, RESTAURANTES } from './Datos';
+import { NOMBRE_APP, URL_APP, URL_APK } from './Config';
 import { InfoPagoMovil } from './PagoMovil';
-import { URL_APP, URL_APK } from './Config';
 import { st } from './Estilos';
 
 export default function App() {
@@ -22,7 +22,7 @@ export default function App() {
 
   const agregar = (plato, restNombre) => setCarrito([...carrito, { ...plato, restNombre, uid: Math.random().toString() }]);
   const quitar = (uid) => setCarrito(carrito.filter(i => i.uid !== uid));
-  const subtotal = () => carrito.reduce((s, i) => s + Number(i.precio || 0), 0);
+  const subtotal = () => carrito.reduce((s, i) => s + i.precio, 0);
 
   const abrirWhatsapp = (numero, msg) => {
     const cleanNum = String(numero).replace(/[^0-9]/g, '');
@@ -37,14 +37,14 @@ export default function App() {
     if (!dirComida.trim()) return avisar('Falta dirección', 'Por favor escribe tu dirección exacta de entrega.');
     const total = (subtotal() + zonaSel.precio).toFixed(2);
     const items = carrito.map(i => '- ' + i.nombre + ' (' + i.restNombre + '): $' + i.precio.toFixed(2)).join('\n');
-    const texto = '🛵 *PEDIDO COMIDA - DeliveryYaa@*\n\n' + items + '\n\n📍 *Zona:* ' + zonaSel.nombre + ' ($' + zonaSel.precio.toFixed(2) + ')\n🏠 *Dirección:* ' + dirComida + '\n💳 *Pago:* ' + pago + '\n💰 *TOTAL:* $' + total;
+    const texto = '🛵 *PEDIDO COMIDA - ' + NOMBRE_APP + '*\n\n' + items + '\n\n📍 *Zona:* ' + zonaSel.nombre + ' ($' + zonaSel.precio.toFixed(2) + ')\n🏠 *Dirección:* ' + dirComida + '\n💳 *Pago:* ' + pago + '\n💰 *TOTAL:* $' + total;
     abrirWhatsapp(numero, texto);
     setCarrito([]); setDirComida(''); setPantalla('inicio');
   };
 
   const enviarEncomienda = (numero) => {
     if (!origen.trim() || !destino.trim() || !paquete.trim()) return avisar('Faltan datos', 'Por favor completa origen, destino y qué envías.');
-    const texto = '📦 *ENCOMIENDA MOTO - DeliveryYaa@*\n\n🟢 *Retiro:* ' + origen + '\n🔴 *Entrega:* ' + destino + '\n📦 *Paquete:* ' + paquete + '\n📍 *Zona:* ' + zonaSel.nombre + '\n💳 *Pago:* ' + pago + '\n💰 *Tarifa Delivery:* $' + zonaSel.precio.toFixed(2);
+    const texto = '📦 *ENCOMIENDA MOTO - ' + NOMBRE_APP + '*\n\n🟢 *Retiro:* ' + origen + '\n🔴 *Entrega:* ' + destino + '\n📦 *Paquete:* ' + paquete + '\n📍 *Zona:* ' + zonaSel.nombre + '\n💳 *Pago:* ' + pago + '\n💰 *Tarifa Delivery:* $' + zonaSel.precio.toFixed(2);
     abrirWhatsapp(numero, texto);
     setOrigen(''); setDestino(''); setPaquete(''); setPantalla('inicio');
   };
@@ -65,7 +65,7 @@ export default function App() {
     <SafeAreaView style={st.container}>
       <StatusBar barStyle="light-content" backgroundColor="#FF5500" />
       <View style={st.header}>
-        <Text style={st.hTitle}>🛵 DeliveryYaa@</Text>
+        <Text style={st.hTitle}>🛵 {NOMBRE_APP}</Text>
         <Text style={st.hSub}>Comidas y encomiendas en moto</Text>
       </View>
 
@@ -83,7 +83,7 @@ export default function App() {
           <TouchableOpacity
             style={[st.okBtn, { marginTop: 12 }]}
             onPress={() => {
-              const textoCompartir = '🛵 ¡Pide comida o envía encomiendas rápido con *DeliveryYaa@*! Entra aquí: ' + URL_APP;
+              const textoCompartir = '🛵 ¡Pide comida o envía encomiendas rápido con *' + NOMBRE_APP + '*! Entra aquí: ' + URL_APP;
               const link = document.createElement('a');
               link.href = 'whatsapp://send?text=' + encodeURIComponent(textoCompartir);
               document.body.appendChild(link);
@@ -91,7 +91,7 @@ export default function App() {
               document.body.removeChild(link);
             }}
           >
-            <Text style={st.wText}>📲 Compartir DeliveryYaa@ por WhatsApp</Text>
+            <Text style={st.wText}>📲 Compartir {NOMBRE_APP} por WhatsApp</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[st.blueBtn, { marginTop: 10 }]}
@@ -151,14 +151,14 @@ export default function App() {
           <Text style={st.sTitle}>🛒 Tu Pedido</Text>
           {carrito.map(i => (
             <View key={i.uid} style={st.platoCard}>
-              <View style={{ flex: 1 }}><Text style={st.bold}>{i.nombre}</Text><Text style={st.gray}>{i.restNombre} • ${Number(i.precio || 0).toFixed(2)}</Text></View>
-              <TouchableOpacity onPress={() => quitar(i.uid)}><Text style={{ color: '#FF3B30', fontWeight: 'bold' }}>✕</Text></TouchableOpacity>
+              <View style={{ flex: 1 }}><Text style={st.bold}>{i.nombre}</Text><Text style={st.gray}>{i.restNombre} • ${i.precio.toFixed(2)}</Text></View>
+              <TouchableOpacity onPress={() => quitar(i.uid)}><Text style={{ color: 'red', fontWeight: 'bold' }}>Quitar</Text></TouchableOpacity>
             </View>
           ))}
           <SelectorZonas />
           <View style={st.box}>
             <Text>Comida: ${subtotal().toFixed(2)} | Delivery: ${zonaSel.precio.toFixed(2)}</Text>
-            <Text style={[st.bold, { fontSize: 16, marginTop: 4 }]}>TOTAL: ${(subtotal() + zonaSel.precio).toFixed(2)}</Text>
+            <Text style={[st.bold, { fontSize: 16, marginTop: 4 }]}>Total a pagar: ${(subtotal() + zonaSel.precio).toFixed(2)}</Text>
           </View>
           <View style={st.payRow}>
             {['Efectivo ($)', 'Pago Móvil', 'Zelle'].map(m => (
@@ -168,9 +168,9 @@ export default function App() {
             ))}
           </View>
           <InfoPagoMovil pago={pago} />
-          <TextInput style={st.input} placeholder="Dirección exacta de entrega" value={dirComida} onChangeText={setDirComida} />
-          <TouchableOpacity style={st.okBtn} onPress={() => enviarComida(WHATSAPP_VZLA)}><Text style={st.wText}>🇻🇪 Enviar Pedido (Venezuela)</Text></TouchableOpacity>
-          <TouchableOpacity style={st.blueBtn} onPress={() => enviarComida(WHATSAPP_ECU)}><Text style={st.wText}>🇪🇨 Enviar Pedido (Ecuador)</Text></TouchableOpacity>
+          <TextInput style={st.input} placeholder="Dirección exacta de entrega..." value={dirComida} onChangeText={setDirComida} />
+          <TouchableOpacity style={st.okBtn} onPress={() => enviarComida(WHATSAPP_VZLA)}><Text style={st.wText}>📲 Pedir por WhatsApp (Venezuela)</Text></TouchableOpacity>
+          <TouchableOpacity style={st.blueBtn} onPress={() => enviarComida(WHATSAPP_ECU)}><Text style={st.wText}>📲 Pedir por WhatsApp (Ecuador)</Text></TouchableOpacity>
           <TouchableOpacity style={st.backBtn} onPress={() => setPantalla('menu')}><Text style={st.bold}>← Seguir pidiendo</Text></TouchableOpacity>
         </ScrollView>
       )}
@@ -178,9 +178,9 @@ export default function App() {
       {pantalla === 'encomienda' && (
         <ScrollView style={st.content}>
           <Text style={st.sTitle}>📦 Encomienda en Moto</Text>
-          <TextInput style={st.input} placeholder="¿Dónde retiramos? (Origen)" value={origen} onChangeText={setOrigen} />
-          <TextInput style={st.input} placeholder="¿Dónde entregamos? (Destino)" value={destino} onChangeText={setDestino} />
-          <TextInput style={st.input} placeholder="¿Qué envías? (Ej. Llaves, sobre)" value={paquete} onChangeText={setPaquete} />
+          <TextInput style={st.input} placeholder="¿Dónde retiramos el paquete?" value={origen} onChangeText={setOrigen} />          <TextInput style={st.input} placeholder="¿Dónde retiramos el paquete?" value={origen} onChangeText={setOrigen} />
+          <TextInput style={st.input} placeholder="¿Dónde lo entregamos?" value={destino} onChangeText={setDestino} />
+          <TextInput style={st.input} placeholder="¿Qué envías? (Ej: Llaves, comida, caja)" value={paquete} onChangeText={setPaquete} />
           <SelectorZonas />
           <View style={st.payRow}>
             {['Efectivo ($)', 'Pago Móvil', 'Zelle'].map(m => (
@@ -190,12 +190,11 @@ export default function App() {
             ))}
           </View>
           <InfoPagoMovil pago={pago} />
-          <TouchableOpacity style={st.okBtn} onPress={() => enviarEncomienda(WHATSAPP_VZLA)}><Text style={st.wText}>🇻🇪 Pedir Motorizado (Venezuela)</Text></TouchableOpacity>
-          <TouchableOpacity style={st.blueBtn} onPress={() => enviarEncomienda(WHATSAPP_ECU)}><Text style={st.wText}>🇪🇨 Pedir Motorizado (Ecuador)</Text></TouchableOpacity>
+          <TouchableOpacity style={st.okBtn} onPress={() => enviarEncomienda(WHATSAPP_VZLA)}><Text style={st.wText}>📲 Enviar a WhatsApp (Venezuela)</Text></TouchableOpacity>
+          <TouchableOpacity style={st.blueBtn} onPress={() => enviarEncomienda(WHATSAPP_ECU)}><Text style={st.wText}>📲 Enviar a WhatsApp (Ecuador)</Text></TouchableOpacity>
           <TouchableOpacity style={st.backBtn} onPress={() => setPantalla('inicio')}><Text style={st.bold}>← Volver al inicio</Text></TouchableOpacity>
         </ScrollView>
       )}
     </SafeAreaView>
   );
 }
-
